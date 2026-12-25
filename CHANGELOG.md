@@ -1,5 +1,5 @@
 # Changelog
 
-## 0.1.0 (not published)
+## 0.1.0 (2026-12-25)
 
 First version: `explain`, `match`, `find` and the `samebut` command.

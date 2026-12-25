@@ -19,10 +19,8 @@ No dependency. Python 3.11 or later.
 
 ## Install
 
-Not on PyPI yet. From a copy of this folder:
-
 ```
-pip install .
+pip install samebut
 ```
 
 ## Two values: `explain`
