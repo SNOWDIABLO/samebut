@@ -13,7 +13,7 @@ from ._find import Search, find
 from ._match import Matching, Pair, match
 from ._report import Explanation, Reason, Status
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "RULES",
     "Explanation",

@@ -22,7 +22,7 @@ UNSPLIT = str.maketrans(
 )
 # A mark followed by a digit can carry a value (-5, .5), unless it follows a letter (A-5).
 _MARKS = r"[-.,;:!?'\"_/()\[\]&]"
-PUNCTUATION = re.compile(rf"{_MARKS}+(?!\d)(?!{_MARKS})|(?<=[^\W\d_]){_MARKS}+")
+PUNCTUATION = re.compile(rf"(?<!{_MARKS}){_MARKS}++(?!\d)|(?<=[^\W\d_]){_MARKS}++")
 # A small 2 is not a 2: 5² is not 52.
 RAISED = ("<super>", "<sub>", "<fraction>")
 
@@ -109,6 +109,10 @@ def single_spaces(text: str) -> str:
     return re.sub(r"(?<=\S) {2,}(?=\S)", " ", text)
 
 
+def without_leading_zeros(text: str) -> str:
+    return (text.lstrip("0") or "0") if text.isdecimal() else text
+
+
 def joined_words(text: str) -> str:
     """Snow Diablo is SnowDiablo, but 1 2 is not 12."""
     return re.sub(r"(?<!\d) | (?!\d)", "", text)
@@ -129,7 +133,7 @@ RULES = (
     Rule("case", str.casefold, "upper and lower case is different"),
     Rule("accents", without_accents, "accents are different"),
     Rule("digit_groups", without_digit_separators, "digits are grouped differently"),
-    Rule("leading_zeros", lambda s: re.sub(r"^0+(?=\d+$)", "", s), "one has zeros at the start"),
+    Rule("leading_zeros", without_leading_zeros, "one has zeros at the start"),
     Rule("punctuation", without_punctuation, "punctuation is different"),
     Rule("word_order", sorted_words, "word order is different"),
     Rule("spacing", joined_words, "spaces between words are different"),

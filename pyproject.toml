@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "samebut"
-version = "0.1.0"
+version = "0.1.1"
 description = "Two values look the same but are not equal? Get the reason in plain words, for one pair or two whole lists."
 readme = "README.md"
 requires-python = ">=3.11"

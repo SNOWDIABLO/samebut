@@ -218,7 +218,7 @@ def _rounded(number: Any) -> set[str]:
     try:
         value = float(number)
     except OverflowError:
-        return {str(number)}
+        return {f"hash {hash(number)}"}  # too long to be written
     if abs(value) <= 1e-11:
         return {"0", f"{value:.8g}"}
     return {f"{value * (1 - 1e-9):.8g}", f"{value * (1 + 1e-9):.8g}"}
