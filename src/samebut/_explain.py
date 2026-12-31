@@ -160,10 +160,24 @@ def _same_numbers(first: object, second: object) -> Reasons | None:
         one, other = float(first), float(second)  # type: ignore[arg-type]
     except OverflowError:
         return None
-    if math.isfinite(one) and math.isclose(one, other, rel_tol=1e-9, abs_tol=1e-12):
+    if not math.isfinite(one) or not math.isfinite(other):
+        return None
+    # Two different whole numbers (barcodes, identifiers) are never a rounding,
+    # but from 2**53 every float is whole: two floats say nothing there.
+    whole = one.is_integer() and other.is_integer()
+    if isinstance(first, float) and isinstance(second, float) and abs(one) >= 2**53:
+        whole = False
+    if whole and (one != other or (_is_exact(first) and _is_exact(second))):
+        return None
+    room = max(1e-3, 8 * math.ulp(one))  # a billion and one cent is not a billion
+    if abs(one - other) <= room and math.isclose(one, other, rel_tol=1e-9, abs_tol=1e-12):
         gap = f"{abs(one - other):.1g}" if one != other else "a tiny bit"
         return (Reason("rounding", f"rounding of decimal numbers, they are {gap} apart"),)
     return None
+
+
+def _is_exact(number: object) -> bool:
+    return isinstance(number, Integral | Decimal | Fraction)
 
 
 def _same_dates(first: date, second: date) -> Reasons | None:
