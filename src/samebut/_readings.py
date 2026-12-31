@@ -16,6 +16,10 @@ def numbers(text: str) -> dict[Decimal, str]:
     if re.fullmatch(r"[+-]?\d+(\.\d+)?[eE][+-]?\d{1,3}", text, re.ASCII):
         return {Decimal(text): ""}
     text = re.sub(r"^([+-]?)\s+", r"\1", text)
+    if text[:1] in ("+", "-"):  # -$5
+        text = text[0] + CURRENCY.sub("", text[1:]).strip()
+    elif text[-1:] == "-":  # 5-, as some accounting software writes it
+        text = "-" + text[:-1]
     # Spaces and apostrophes are only ever used between groups of three digits.
     if re.match(r"^[+-]?\d{1,3}([\s'’]\d{3})+(?![\d\s'’])", text, re.ASCII):
         text = re.sub(r"[\s'’]", "", text)
