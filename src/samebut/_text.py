@@ -24,8 +24,11 @@ UNSPLIT = str.maketrans(
 _MARKS = r"[-.,;:!?'\"_/()\[\]&]"
 PUNCTUATION = re.compile(rf"(?<!{_MARKS}){_MARKS}++(?!\d)|(?<=[^\W\d_]){_MARKS}++")
 # The minus sign of an amount, before (-$5, - 120) or after it (120-), is not punctuation.
+# After a word, a dash with a space on each side only separates (Menu - $5).
 _CURRENCY = r"(?:[a-z]{0,3}[$£¥\u20a0-\u20cf]|eur|usd|gbp|chf)"
-MINUS = re.compile(rf"(?<!\w)-(?=\s*{_CURRENCY}\s*\d)", re.IGNORECASE)
+MINUS = re.compile(
+    rf"(?<!\w)-(?={_CURRENCY}\s*\d)|(?<!\w)(?<!\w\s)-(?=\s+{_CURRENCY}\s*\d)", re.IGNORECASE
+)
 SIGNED = re.compile(
     rf"-\s*\d[\d\s.,']*{_CURRENCY}?|{_CURRENCY}?\s*\d[\d\s.,']*-\s*{_CURRENCY}?", re.IGNORECASE
 )
@@ -83,7 +86,7 @@ def without_digit_separators(text: str) -> str:
 def without_punctuation(text: str) -> str:
     if "-" in text:
         if SIGNED.fullmatch(text):
-            return text
+            return text.rstrip(" .,'")
         text = MINUS.sub("\0", text)
     stripped = " ".join(PUNCTUATION.sub(" ", text).split())
     return (stripped or text).replace("\0", "-")
