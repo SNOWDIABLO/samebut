@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2027-01-01)
 
 - Fixed: two different whole numbers, such as barcodes, were said to be the same but for rounding
   when one of them was a text or a float.
